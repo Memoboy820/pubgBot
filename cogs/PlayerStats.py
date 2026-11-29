@@ -11,9 +11,9 @@ class PlayerStatsCog(commands.Cog):
         self.bot = bot
 
     def cog_unload(self):
-        self.client = to_thread(get_client)
+        self.client = AsyncRun(to_thread(get_client))
         print("Клиант создан")
-        self.season_id = to_thread(get_season_id)
+        self.season_id = AsyncRun(to_thread(get_season_id))
         print(f"Айди сезона получен: {self.season_id}")
 
 
