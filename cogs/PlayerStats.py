@@ -18,7 +18,7 @@ class PlayerStatsCog(commands.Cog):
 
 
 
-    @app_commands.command(name='ranked stats', description='Ранкед стата игрока за сезон')
+    @app_commands.command(name='ranked_stats', description='Ранкед стата игрока за сезон')
     async def rankedstats(self, interaction: discord.Interaction, username: str):
         await interaction.response.defer()
 
