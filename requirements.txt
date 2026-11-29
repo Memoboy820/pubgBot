@@ -1,0 +1,5 @@
+discord.py
+httpx
+requests
+python-dotenv
+audioop-lts
