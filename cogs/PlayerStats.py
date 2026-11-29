@@ -1,4 +1,3 @@
-from bot import bot
 from discord import app_commands
 import discord
 from discord.ext import commands
@@ -7,7 +6,7 @@ from services.discord import create_rankedStats_embed
 from asyncio import to_thread, run as AsyncRun
 
 
-class NewsCog(commands.Cog):
+class PlayerStatsCog(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
@@ -26,3 +25,7 @@ class NewsCog(commands.Cog):
         embed = create_rankedStats_embed(client=self.client, seasonId=self.season_id, username=username)
 
         await interaction.followup.send(embed=embed)
+
+
+async def setup(bot):
+    await bot.add_cog(PlayerStatsCog(bot))
