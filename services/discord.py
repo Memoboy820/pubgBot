@@ -2,15 +2,9 @@ import discord
 import httpx
 from services.pubgApi import get_account_id, get_ranked_stats
 
-def _build_stats(s: dict) -> dict:
+def _build_rank(s: dict) -> dict:
     cur = s.get("currentTier") or {}
     best = s.get("bestTier") or {}
-
-    kills = s.get("kills", 0)
-    deaths = s.get("deaths", 0)
-    assists = s.get("assists", 0)
-    rounds = s.get("roundsPlayed", 0)
-    damage = s.get("damageDealt", 0)
 
     return {
         "tier": cur.get("tier"),
@@ -19,7 +13,17 @@ def _build_stats(s: dict) -> dict:
         "best_tier": best.get("tier"),
         "best_subtier": best.get("subTier"),
         "best_rp": s.get("bestRankPoint", 0),
+    }
 
+
+def _build_stats(s: dict) -> dict:
+    kills = s.get("kills", 0)
+    deaths = s.get("deaths", 0)
+    assists = s.get("assists", 0)
+    rounds = s.get("roundsPlayed", 0)
+    damage = s.get("damageDealt", 0)
+
+    return {
         "rounds": rounds,
         "wins": s.get("wins", 0),
         "win_ratio": s.get("winRatio", 0),
@@ -57,15 +61,7 @@ def _merge_modes(modes: dict) -> dict:
             return 0
         return sum(s.get(key, 0) * s.get("roundsPlayed", 0) for s in stats) / rounds
 
-    top_cur = max(stats, key=lambda s: s.get("currentRankPoint", 0))
-    top_best = max(stats, key=lambda s: s.get("bestRankPoint", 0))
-
     return {
-        "currentTier": top_cur.get("currentTier"),
-        "currentRankPoint": top_cur.get("currentRankPoint", 0),
-        "bestTier": top_best.get("bestTier"),
-        "bestRankPoint": top_best.get("bestRankPoint", 0),
-
         "roundsPlayed": rounds,
         "wins": wins,
         "winRatio": wins / rounds if rounds else 0,
@@ -85,36 +81,46 @@ def _merge_modes(modes: dict) -> dict:
     }
 
 
-def parse_ranked(resp: dict, total: bool = False) -> dict:
+def parse_ranked(resp: dict) -> dict:
     data = resp.get("data")
     if not data:
         raise ValueError("Некорректный ответ API")
 
     modes = data.get("attributes", {}).get("rankedGameModeStats", {})
+    if not modes:
+        return {}
 
-    if total:
-        merged = _merge_modes(modes)
-        return _build_stats(merged) if merged else {}
+    top = max(modes.values(), key=lambda s: s.get("currentRankPoint", 0))
+    top_best = max(modes.values(), key=lambda s: s.get("bestRankPoint", 0))
 
-    return {mode: _build_stats(s) for mode, s in modes.items()}
+    rank = _build_rank({
+        "currentTier": top.get("currentTier"),
+        "currentRankPoint": top.get("currentRankPoint", 0),
+        "bestTier": top_best.get("bestTier"),
+        "bestRankPoint": top_best.get("bestRankPoint", 0),
+    })
+
+    return {
+        "overall": {**rank, **_build_stats(_merge_modes(modes))},
+        "modes": {mode: _build_stats(s) for mode, s in modes.items()},
+    }
 
 
 
 
-async def create_rankedStats_embeds(client: httpx.AsyncClient, seasonId: str, username: str) -> list[discord.Embed] | None:
+async def create_rankedStats_embeds(client: httpx.AsyncClient, seasonId: str, username: str):
     userId = await get_account_id(client=client, username=username)
 
     response = await get_ranked_stats(client=client, accountId=userId, seasonId=seasonId)
     if response is None:
         return None
 
-    json_data = response.json()
-
-    total = parse_ranked(resp=json_data, total=True)
-    if not total:
+    result = parse_ranked(resp=response.json())
+    if not result:
         return None
 
-    by_mode = parse_ranked(resp=json_data)
+    overall = result["overall"]
+    by_mode = result["modes"]
 
     startEmbed = discord.Embed(
         title=username,
@@ -125,17 +131,19 @@ async def create_rankedStats_embeds(client: httpx.AsyncClient, seasonId: str, us
     for mode in by_mode:
         embeds.append(discord.Embed(title=mode, description="Ранговая стата режима:"))
 
-    all_data = [total] + list(by_mode.values())
+    all_data = [overall] + list(by_mode.values())
 
-    for embed, data in zip(embeds, all_data):
-        embed.add_field(
-            name="Ранг:",
-            value=f"ТИР: {data['tier']} {data['subtier']}\nРП: {data['rp']}",
-        )
-        embed.add_field(
-            name="Лучшие показатели ранга:",
-            value=f"ТИР: {data['best_tier']} {data['best_subtier']}\nРП: {data['best_rp']}",
-        )
+    for i, (embed, data) in enumerate(zip(embeds, all_data)):
+        if i == 0:
+            embed.add_field(
+                name="Ранг:",
+                value=f"ТИР: {data['tier']} {data['subtier']}\nРП: {data['rp']}",
+            )
+            embed.add_field(
+                name="Лучшие показатели ранга:",
+                value=f"ТИР: {data['best_tier']} {data['best_subtier']}\nРП: {data['best_rp']}",
+            )
+
         embed.add_field(
             name="Показатели:",
             value=(
