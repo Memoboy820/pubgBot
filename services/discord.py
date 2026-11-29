@@ -124,7 +124,7 @@ async def create_rankedStats_embeds(client: httpx.AsyncClient, seasonId: str, us
 
     startEmbed = discord.Embed(
         title=username,
-        description="Ранговая стата (все режимы):",
+        description="Общая ранговая статистика:",
         color=0xFF0000
     )
     embeds = [startEmbed]
@@ -138,37 +138,41 @@ async def create_rankedStats_embeds(client: httpx.AsyncClient, seasonId: str, us
         if i == 0:
             embed.add_field(
                 name="Ранг:",
-                value=f"ТИР: {data['tier']} {data['subtier']}\nРП: {data['rp']}", inline=True
+                value="```\n"f"ТИР: {data['tier']} {data['subtier']}\nРП: {data['rp']}""```", inline=True
             )
             embed.add_field(
                 name="Лучшие показатели ранга:",
-                value=f"ТИР: {data['best_tier']} {data['best_subtier']}\nРП: {data['best_rp']}", inline=True
+                value="```\n"f"ТИР: {data['best_tier']} {data['best_subtier']}\nРП: {data['best_rp']}""```", inline=True
             )
             embed.add_field(name="\u200b", value="\u200b", inline=True) # забить 3й слот ембеда чтоб остальное красиво вниз упало
 
         embed.add_field(
             name="Показатели:",
             value=(
+                "```\n"
                 f"КД: {data['kd']}\n"
                 f"КДА: {data['kda']}\n"
-                f"СР. УРОН: {data['avg_damage']}\n"
-                f"ВИНРЕЙТ: {data['win_ratio'] * 100:.1f}%\n"
-                f"ТОП-10: {data['top10_ratio'] * 100:.1f}%\n"
-                f"ХЕДШОТЫ: {data['headshot_ratio'] * 100:.1f}%\n"
-                f"СР. МЕСТО: {data['avg_rank']:.1f}\n"
-                f"СР. ВЫЖИВАНИЕ: {data['avg_survival'] / 60:.1f} мин"
+                f"С. Урон: {data['avg_damage']}\n"
+                f"ВинРейт: {data['win_ratio'] * 100:.1f}%\n"
+                f"Топ-10: {data['top10_ratio'] * 100:.1f}%\n"
+                f"ХедШоты: {data['headshot_ratio'] * 100:.1f}%\n"
+                f"Ср. Место: {data['avg_rank']:.1f}\n"
+                f"Ср. Выживание: {data['avg_survival'] / 60:.1f} мин"
+                "```"
             ), inline=True
         )
         embed.add_field(
             name="Общая статистика:",
             value=(
-                f"МАТЧЕЙ: {data['rounds']}\n"
-                f"ПОБЕД: {data['wins']}\n"
-                f"УБИЙСТВ: {data['kills']}\n"
-                f"СМЕРТЕЙ: {data['deaths']}\n"
-                f"АССИСТОВ: {data['assists']}\n"
-                f"НОКАУТОВ: {data['dbnos']}\n"
-                f"ПОДНЯЛ: {data['revives']}"
+                "```\n"
+                f"Матчей: {data['rounds']}\n"
+                f"Побед: {data['wins']}\n"
+                f"Убийств: {data['kills']}\n"
+                f"Смертей: {data['deaths']}\n"
+                f"Ассистов: {data['assists']}\n"
+                f"Нокаутов: {data['dbnos']}\n"
+                f"Поднятий: {data['revives']}"
+                "```"
             ), inline=True
         )
 
