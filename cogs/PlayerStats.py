@@ -25,7 +25,7 @@ class PlayerStatsCog(commands.Cog):
     async def rankedstats(self, interaction: discord.Interaction, username: str):
         await interaction.response.defer()
 
-        embed = create_rankedStats_embed(client=self.client, seasonId=self.season_id, username=username)
+        embed = await create_rankedStats_embed(client=self.client, seasonId=self.season_id, username=username)
 
         await interaction.followup.send(embed=embed)
 
