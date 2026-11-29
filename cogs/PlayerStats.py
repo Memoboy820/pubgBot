@@ -19,7 +19,7 @@ class PlayerStatsCog(commands.Cog):
 
 
     @app_commands.command(name='RankedStats', description='Ранкед стата игрока за сезон')
-    async def RankedStats(self, interaction: discord.Interaction, username: str):
+    async def rankedstats(self, interaction: discord.Interaction, username: str):
         await interaction.response.defer()
 
         embed = create_rankedStats_embed(client=self.client, seasonId=self.season_id, username=username)
