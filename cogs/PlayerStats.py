@@ -13,7 +13,7 @@ class PlayerStatsCog(commands.Cog):
     async def cog_load(self):
         self.client = get_client()
         print("Клиант создан")
-        self.season_id = await get_season_id()
+        self.season_id = await get_season_id(client=self.client)
         print(f"Айди сезона получен: {self.season_id}")
 
     async def cog_unload(self):
