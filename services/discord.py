@@ -124,12 +124,13 @@ async def create_rankedStats_embeds(client: httpx.AsyncClient, seasonId: str, us
 
     startEmbed = discord.Embed(
         title=username,
-        description="Ранговая стата (все режимы):"
+        description="Ранговая стата (все режимы):",
+        color=0xFF0000
     )
     embeds = [startEmbed]
 
     for mode in by_mode:
-        embeds.append(discord.Embed(title=mode, description="Ранговая стата режима:"))
+        embeds.append(discord.Embed(title=mode, description="Ранговая стата режима:", color=0xFF0000))
 
     all_data = [overall] + list(by_mode.values())
 
@@ -137,12 +138,13 @@ async def create_rankedStats_embeds(client: httpx.AsyncClient, seasonId: str, us
         if i == 0:
             embed.add_field(
                 name="Ранг:",
-                value=f"ТИР: {data['tier']} {data['subtier']}\nРП: {data['rp']}",
+                value=f"ТИР: {data['tier']} {data['subtier']}\nРП: {data['rp']}", inline=True
             )
             embed.add_field(
                 name="Лучшие показатели ранга:",
-                value=f"ТИР: {data['best_tier']} {data['best_subtier']}\nРП: {data['best_rp']}",
+                value=f"ТИР: {data['best_tier']} {data['best_subtier']}\nРП: {data['best_rp']}", inline=True
             )
+            embed.add_field(name="\u200b", value="\u200b", inline=True) # забить 3й слот ембеда чтоб остальное красиво вниз упало
 
         embed.add_field(
             name="Показатели:",
@@ -155,7 +157,7 @@ async def create_rankedStats_embeds(client: httpx.AsyncClient, seasonId: str, us
                 f"ХЕДШОТЫ: {data['headshot_ratio'] * 100:.1f}%\n"
                 f"СР. МЕСТО: {data['avg_rank']:.1f}\n"
                 f"СР. ВЫЖИВАНИЕ: {data['avg_survival'] / 60:.1f} мин"
-            ),
+            ), inline=True
         )
         embed.add_field(
             name="Общая статистика:",
@@ -167,7 +169,7 @@ async def create_rankedStats_embeds(client: httpx.AsyncClient, seasonId: str, us
                 f"АССИСТОВ: {data['assists']}\n"
                 f"НОКАУТОВ: {data['dbnos']}\n"
                 f"ПОДНЯЛ: {data['revives']}"
-            ),
+            ), inline=True
         )
 
     return embeds
