@@ -26,8 +26,10 @@ class PlayerStatsCog(commands.Cog):
         await interaction.response.defer()
 
         embeds = await create_rankedStats_embeds(client=self.client, seasonId=self.season_id, username=username)
-
-        await interaction.followup.send(embeds=embeds)
+        if embeds is None:
+            await interaction.followup.send("Игрок не откалиброван")
+        else:
+            await interaction.followup.send(embeds=embeds)
 
 
 async def setup(bot):
