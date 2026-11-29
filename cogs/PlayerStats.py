@@ -11,7 +11,7 @@ class PlayerStatsCog(commands.Cog):
         self.bot = bot
 
     async def cog_load(self):
-        self.client = await get_client()
+        self.client = get_client()
         print("Клиант создан")
         self.season_id = await get_season_id()
         print(f"Айди сезона получен: {self.season_id}")
