@@ -2,105 +2,166 @@ import discord
 import httpx
 from services.pubgApi import get_account_id, get_ranked_stats
 
-def parse_ranked(resp: dict) -> dict:
+def _build_stats(s: dict) -> dict:
+    cur = s.get("currentTier") or {}
+    best = s.get("bestTier") or {}
+
+    kills = s.get("kills", 0)
+    deaths = s.get("deaths", 0)
+    assists = s.get("assists", 0)
+    rounds = s.get("roundsPlayed", 0)
+    damage = s.get("damageDealt", 0)
+
+    return {
+        "tier": cur.get("tier"),
+        "subtier": cur.get("subTier"),
+        "rp": s.get("currentRankPoint", 0),
+        "best_tier": best.get("tier"),
+        "best_subtier": best.get("subTier"),
+        "best_rp": s.get("bestRankPoint", 0),
+
+        "rounds": rounds,
+        "wins": s.get("wins", 0),
+        "win_ratio": s.get("winRatio", 0),
+        "top10_ratio": s.get("top10Ratio", 0),
+        "avg_rank": s.get("avgRank", 0),
+        "avg_survival": s.get("avgSurvivalTime", 0),
+
+        "kills": kills,
+        "deaths": deaths,
+        "assists": assists,
+        "kd": round(kills / max(deaths, 1), 2),
+        "kda": round((kills + assists) / max(deaths, 1), 2),
+        "avg_damage": round(damage / max(rounds, 1), 1),
+        "headshot_kills": s.get("headshotKills", 0),
+        "headshot_ratio": s.get("headshotKillRatio", 0),
+        "dbnos": s.get("dBNOs", 0),
+        "revives": s.get("revives", 0),
+        "team_kills": s.get("teamKills", 0),
+    }
+
+
+def _merge_modes(modes: dict) -> dict:
+    """Склеивает сырые данные всех режимов в один словарь в формате API."""
+    if not modes:
+        return {}
+
+    stats = list(modes.values())
+    rounds = sum(s.get("roundsPlayed", 0) for s in stats)
+    wins = sum(s.get("wins", 0) for s in stats)
+    kills = sum(s.get("kills", 0) for s in stats)
+    headshots = sum(s.get("headshotKills", 0) for s in stats)
+
+    def weighted(key: str) -> float:
+        if not rounds:
+            return 0
+        return sum(s.get(key, 0) * s.get("roundsPlayed", 0) for s in stats) / rounds
+
+    top_cur = max(stats, key=lambda s: s.get("currentRankPoint", 0))
+    top_best = max(stats, key=lambda s: s.get("bestRankPoint", 0))
+
+    return {
+        "currentTier": top_cur.get("currentTier"),
+        "currentRankPoint": top_cur.get("currentRankPoint", 0),
+        "bestTier": top_best.get("bestTier"),
+        "bestRankPoint": top_best.get("bestRankPoint", 0),
+
+        "roundsPlayed": rounds,
+        "wins": wins,
+        "winRatio": wins / rounds if rounds else 0,
+        "top10Ratio": weighted("top10Ratio"),
+        "avgRank": weighted("avgRank"),
+        "avgSurvivalTime": weighted("avgSurvivalTime"),
+
+        "kills": kills,
+        "deaths": sum(s.get("deaths", 0) for s in stats),
+        "assists": sum(s.get("assists", 0) for s in stats),
+        "damageDealt": sum(s.get("damageDealt", 0) for s in stats),
+        "headshotKills": headshots,
+        "headshotKillRatio": headshots / kills if kills else 0,
+        "dBNOs": sum(s.get("dBNOs", 0) for s in stats),
+        "revives": sum(s.get("revives", 0) for s in stats),
+        "teamKills": sum(s.get("teamKills", 0) for s in stats),
+    }
+
+
+def parse_ranked(resp: dict, total: bool = False) -> dict:
     data = resp.get("data")
     if not data:
         raise ValueError("Некорректный ответ API")
 
     modes = data.get("attributes", {}).get("rankedGameModeStats", {})
-    result = {}
 
-    for mode, s in modes.items():
-        cur = s.get("currentTier") or {}
-        best = s.get("bestTier") or {}
+    if total:
+        merged = _merge_modes(modes)
+        return _build_stats(merged) if merged else {}
 
-        kills = s.get("kills", 0)
-        deaths = s.get("deaths", 0)
-        assists = s.get("assists", 0)
-        rounds = s.get("roundsPlayed", 0)
-        damage = s.get("damageDealt", 0)
-
-        result[mode] = {
-            "tier": cur.get("tier"),
-            "subtier": cur.get("subTier"),
-            "rp": s.get("currentRankPoint", 0),
-            "best_tier": best.get("tier"),
-            "best_subtier": best.get("subTier"),
-            "best_rp": s.get("bestRankPoint", 0),
-
-            "rounds": rounds,
-            "wins": s.get("wins", 0),
-            "win_ratio": s.get("winRatio", 0),
-            "top10_ratio": s.get("top10Ratio", 0),
-            "avg_rank": s.get("avgRank", 0),
-            "avg_survival": s.get("avgSurvivalTime", 0),
-
-            "kills": kills,
-            "deaths": deaths,
-            "assists": assists,
-            "kd": round(kills / max(deaths, 1), 2),
-            "kda": round((kills + assists) / max(deaths, 1), 2),
-            "avg_damage": round(damage / max(rounds, 1), 1),
-            "headshot_kills": s.get("headshotKills", 0),
-            "headshot_ratio": s.get("headshotKillRatio", 0),
-            "dbnos": s.get("dBNOs", 0),
-            "revives": s.get("revives", 0),
-            "team_kills": s.get("teamKills", 0),
-        }
-
-    return result
+    return {mode: _build_stats(s) for mode, s in modes.items()}
 
 
 
-async def create_rankedStats_embed(client: httpx.AsyncClient, seasonId: str, username: str):
-    embed = discord.Embed(
-        title=username,
-        description="Ранговая стата:"
-    )
 
+async def create_rankedStats_embeds(client: httpx.AsyncClient, seasonId: str, username: str) -> list[discord.Embed] | None:
     userId = await get_account_id(client=client, username=username)
 
     response = await get_ranked_stats(client=client, accountId=userId, seasonId=seasonId)
-
-    data = parse_ranked(resp=response.json())
-    if data is None:
+    if response is None:
         return None
 
-    embed.add_field(
-        name="Ранг:",
-        value=f"ТИР: {data['tier']} {data['subtier']}\nРП: {data['rp']}",
-    )
-    embed.add_field(
-        name="Лучшие показатели ранга:",
-        value=f"ТИР: {data['best_tier']} {data['best_subtier']}\nРП: {data['best_rp']}",
-    )
-    embed.add_field(
-        name="Показатели:",
-        value=(
-            f"КД: {data['kd']}\n"
-            f"КДА: {data['kda']}\n"
-            f"СР. УРОН: {data['avg_damage']}\n"
-            f"ВИНРЕЙТ: {data['win_ratio'] * 100:.1f}%\n"
-            f"ТОП-10: {data['top10_ratio'] * 100:.1f}%\n"
-            f"ХЕДШОТЫ: {data['headshot_ratio'] * 100:.1f}%\n"
-            f"СР. МЕСТО: {data['avg_rank']:.1f}\n"
-            f"СР. ВЫЖИВАНИЕ: {data['avg_survival'] / 60:.1f} мин"
-        ),
-    )
-    embed.add_field(
-        name="Общая статистика:",
-        value=(
-            f"МАТЧЕЙ: {data['rounds']}\n"
-            f"ПОБЕД: {data['wins']}\n"
-            f"УБИЙСТВ: {data['kills']}\n"
-            f"СМЕРТЕЙ: {data['deaths']}\n"
-            f"АССИСТОВ: {data['assists']}\n"
-            f"НОКАУТОВ: {data['dbnos']}\n"
-            f"ПОДНЯЛ: {data['revives']}"
-        ),
-    )
+    json_data = response.json()
 
-    return embed
-    
+    total = parse_ranked(resp=json_data, total=True)
+    if not total:
+        return None
+
+    by_mode = parse_ranked(resp=json_data)
+
+    startEmbed = discord.Embed(
+        title=username,
+        description="Ранговая стата (все режимы):"
+    )
+    embeds = [startEmbed]
+
+    for mode in by_mode:
+        embeds.append(discord.Embed(title=mode, description="Ранговая стата режима:"))
+
+    all_data = [total] + list(by_mode.values())
+
+    for embed, data in zip(embeds, all_data):
+        embed.add_field(
+            name="Ранг:",
+            value=f"ТИР: {data['tier']} {data['subtier']}\nРП: {data['rp']}",
+        )
+        embed.add_field(
+            name="Лучшие показатели ранга:",
+            value=f"ТИР: {data['best_tier']} {data['best_subtier']}\nРП: {data['best_rp']}",
+        )
+        embed.add_field(
+            name="Показатели:",
+            value=(
+                f"КД: {data['kd']}\n"
+                f"КДА: {data['kda']}\n"
+                f"СР. УРОН: {data['avg_damage']}\n"
+                f"ВИНРЕЙТ: {data['win_ratio'] * 100:.1f}%\n"
+                f"ТОП-10: {data['top10_ratio'] * 100:.1f}%\n"
+                f"ХЕДШОТЫ: {data['headshot_ratio'] * 100:.1f}%\n"
+                f"СР. МЕСТО: {data['avg_rank']:.1f}\n"
+                f"СР. ВЫЖИВАНИЕ: {data['avg_survival'] / 60:.1f} мин"
+            ),
+        )
+        embed.add_field(
+            name="Общая статистика:",
+            value=(
+                f"МАТЧЕЙ: {data['rounds']}\n"
+                f"ПОБЕД: {data['wins']}\n"
+                f"УБИЙСТВ: {data['kills']}\n"
+                f"СМЕРТЕЙ: {data['deaths']}\n"
+                f"АССИСТОВ: {data['assists']}\n"
+                f"НОКАУТОВ: {data['dbnos']}\n"
+                f"ПОДНЯЛ: {data['revives']}"
+            ),
+        )
+
+    return embeds
     
 

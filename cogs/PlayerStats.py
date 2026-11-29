@@ -2,7 +2,7 @@ from discord import app_commands
 import discord
 from discord.ext import commands
 from services.pubgApi import get_ranked_stats, get_client, get_season_id, get_account_id, close_client
-from services.discord import create_rankedStats_embed
+from services.discord import create_rankedStats_embeds
 from asyncio import to_thread, run as AsyncRun
 
 
@@ -20,14 +20,14 @@ class PlayerStatsCog(commands.Cog):
         await close_client()
 
 
-
+    # ранговая стата крутая
     @app_commands.command(name='ranked_stats', description='Ранкед стата игрока за сезон')
     async def rankedstats(self, interaction: discord.Interaction, username: str):
         await interaction.response.defer()
 
-        embed = await create_rankedStats_embed(client=self.client, seasonId=self.season_id, username=username)
+        embeds = await create_rankedStats_embeds(client=self.client, seasonId=self.season_id, username=username)
 
-        await interaction.followup.send(embed=embed)
+        await interaction.followup.send(embeds=embeds)
 
 
 async def setup(bot):
