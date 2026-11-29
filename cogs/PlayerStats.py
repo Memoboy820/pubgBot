@@ -2,7 +2,7 @@ from discord import app_commands
 import discord
 from discord.ext import commands
 from services.pubgApi import get_ranked_stats, get_client, get_season_id, get_account_id, close_client
-from services.discord import create_rankedStats_embeds
+from services.RankedParse import create_rankedStats_embeds
 from asyncio import to_thread, run as AsyncRun
 
 
