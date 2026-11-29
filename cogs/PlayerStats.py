@@ -7,12 +7,14 @@ from asyncio import to_thread, run as AsyncRun
 
 
 class PlayerStatsCog(commands.Cog):
-    async def __init__(self, bot):
-        self.client = await to_thread(get_client)
-        print("Клиант создан")
-        self.season_id = await get_season_id
-        print(f"Айди сезона получен: {self.season_id}")
+    def __init__(self, bot):
         self.bot = bot
+
+    async def cog_load(self):
+        self.client = await get_client()
+        print("Клиант создан")
+        self.season_id = await get_season_id()
+        print(f"Айди сезона получен: {self.season_id}")
 
     async def cog_unload(self):
         await close_client()
