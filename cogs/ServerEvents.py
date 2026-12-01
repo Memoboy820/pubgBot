@@ -33,7 +33,6 @@ class ServerEvents(commands.Cog):
 
         except discord.HTTPException:
             self.private_vc_ids.discard(new_channel.id)
-            
             await to_thread(delete_vc_sql, new_channel.id)
             await new_channel.delete()
 
@@ -42,14 +41,19 @@ class ServerEvents(commands.Cog):
 
         if member.bot or before.channel is None or before.channel == after.channel:
             return
+        print("проверка 1")
         
         channel = before.channel
         if channel.id not in self.private_vc_ids:
             return
 
+        print("проверка 2")
+
         if len(channel.members) == 0:
+            print("проверка 3")
             self.private_vc_ids.discard(channel.id)
             await to_thread(delete_vc_sql, channel.id)
+            print("Удаление")
             try:
                 await channel.delete()
             except discord.NotFound:
