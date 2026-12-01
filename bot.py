@@ -22,6 +22,7 @@ bot = commands.Bot(command_prefix="!",
 
 async def setup_hook():
     await bot.load_extension("cogs.PlayerStats")
+    await bot.load_extension("cogs.ServerCommands")
 
 
     guild = discord.Object(id=GUILD_ID)
