@@ -14,13 +14,16 @@ class ServerEvents(commands.Cog):
 
     @commands.Cog.listener()
     async def on_voice_state_update(self, member: discord.Member, before: discord.VoiceState, after: discord.VoiceState):
+        print(f"{member.name} зашел в войс {after.channel.name}")
 
         if member.bot:
             return
         
         ServCom = self.bot.get_cog("ServerCommands")
-        
+        print("получены данные с кога")
+
         if after.channel is not None and before.channel != after.channel and after.channel.id in ServCom.vc_gens_ids:
+            print("проверка пройдена")
             new_channel = await member.guild.create_voice_channel(name=f"Канал {member.name}", category=after.channel.category, user_limit=8)
 
             await member.move_to(new_channel)
