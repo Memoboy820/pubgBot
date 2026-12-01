@@ -14,7 +14,7 @@ class ServerCommands(commands.Cog):
         init_vc_db()
 
     @commands.has_permissions(administrator=True)
-    @app_commands.command(name="SetPrivateVC", description="Задать генератор приватного голосового канала")
+    @app_commands.command(name="set_private_vc", description="Задать генератор приватного голосового канала")
     async def setprivatevc(self, interaction: discord.Interaction):
         try:
             if interaction.user.voice is None:
