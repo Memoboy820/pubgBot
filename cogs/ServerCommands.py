@@ -23,16 +23,18 @@ class ServerCommands(commands.Cog):
                 await interaction.followup.send("Зайдите в голосовой канал чтобы использовать комманду", ephemeral=True)
                 return
 
+            channel = interaction.user.voice.channel
+
             try:
                 await to_thread(insert_generator_sql, self, interaction.user.voice.channel.id)
-                self.vc_gens_ids.add(interaction.user.voice.channel.id)
+                self.vc_gens_ids.add(channel.id)
 
             except Exception as e:
                 await interaction.followup.send("Не удалось задать канал, попробуйте еще раз")
                 print("[VCGEN] - ", e)
                 return
             
-            await interaction.followup.send("Генератор приватный голосовых каналов успешно задан!", ephemeral=True)
+            await interaction.followup.send(f"Успешно: {channel.name} теперь является генератором войсов", ephemeral=False)
             
 
         except commands.MissingPermissions as e:
