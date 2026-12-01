@@ -58,13 +58,13 @@ class ServerEvents(commands.Cog):
 
         if len(channel.members) == 0:
 
-            self.private_vc_ids.discard(channel.id)
-            await to_thread(delete_vc_sql, channel.id)
-
             try:
                 await channel.delete()
             except discord.NotFound:
                 pass
+
+            self.private_vc_ids.discard(channel.id)
+            await to_thread(delete_vc_sql, channel.id)
 
 
 
