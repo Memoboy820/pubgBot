@@ -14,7 +14,7 @@ class ServerCommands(commands.Cog):
         init_vc_db(self)
         self.vc_gens_ids = set(get_all_generators_sql(self))
 
-    @commands.has_permissions(administrator=True)
+    @app_commands.has_permissions(administrator=True)
     @app_commands.command(name="set_private_vc", description="Задать генератор приватного голосового канала")
     @app_commands.checks.cooldown(1, 3, key=lambda i: i.user.id)
     async def setprivatevc(self, interaction: discord.Interaction):
@@ -47,7 +47,7 @@ class ServerCommands(commands.Cog):
 
 
 
-    @commands.has_permissions(administrator=True)
+    @app_commands.has_permissions(administrator=True)
     @app_commands.command(name="ids")
     @app_commands.checks.cooldown(1, 3, key=lambda i: i.user.id)
     async def ids(self, interaction: discord.Interaction):
@@ -71,7 +71,7 @@ class ServerCommands(commands.Cog):
 
 
 
-    @commands.has_permissions(administrator=True)
+    @app_commands.has_permissions(administrator=True)
     @app_commands.command(name="remove_all_private_vc_generators")
     @app_commands.checks.cooldown(1, 3, key=lambda i: i.user.id)
     async def remove_pvc_gens(self, interaction: discord.Interaction):
