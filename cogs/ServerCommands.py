@@ -38,9 +38,9 @@ class ServerCommands(commands.Cog):
             await interaction.followup.send(f"Успешно: {channel.name} теперь является генератором войсов", ephemeral=True)
             
 
-        except commands.MissingPermissions:
+        except app_commands.errors.MissingPermissions:
             await interaction.followup.send("Нехватает прав", ephemeral=True)
-        except app_commands.CommandOnCooldown:
+        except app_commands.errors.CommandOnCooldown:
             await interaction.followup.send("Комманда на кд || 3 сек ||", ephemeral=True)
 
 
@@ -59,9 +59,9 @@ class ServerCommands(commands.Cog):
             await interaction.followup.send(ids)
 
 
-        except commands.MissingPermissions:
+        except app_commands.errors.MissingPermissions:
             await interaction.followup.send("Нехватает прав", ephemeral=True)
-        except app_commands.CommandOnCooldown:
+        except app_commands.errors.CommandOnCooldown:
             await interaction.followup.send("Комманда на кд || 3 сек ||", ephemeral=True)
 
 
@@ -86,9 +86,9 @@ class ServerCommands(commands.Cog):
             print(f"[RMV PVC] - {e}")
 
 
-        except commands.MissingPermissions:
+        except app_commands.errors.MissingPermissions:
             await interaction.followup.send("Нехватает прав", ephemeral=True)
-        except app_commands.CommandOnCooldown:
+        except app_commands.errors.CommandOnCooldown:
             await interaction.followup.send("Комманда на кд || 3 сек ||", ephemeral=True)
 
 
