@@ -1,4 +1,4 @@
-from bot import bot
+
 
 def get_vcgens_ids(bot)-> list[int]:
     ServCom = bot.get_cog("ServerCommands")
@@ -7,3 +7,4 @@ def get_vcgens_ids(bot)-> list[int]:
         return ids
     else:
         return None
+

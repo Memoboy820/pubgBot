@@ -51,7 +51,7 @@ def update_vc_owner_sql(self, channel_id: int, new_owner_id: int):
             """, (new_owner_id, channel_id))
 
 
-def delete_vc_sql(self, channel_id: int):
+def delete_vc_sql(channel_id: int):
     with closing(sqlite3.connect("/app/data/VC.db", timeout=10)) as conn:
         with conn:
             cursor = conn.cursor()
@@ -76,3 +76,19 @@ def get_all_generators_sql(self) -> list[int]:
         cursor = conn.cursor()
         cursor.execute("SELECT channel_id FROM private_vcs_generators")
         return [row[0] for row in cursor.fetchall()]
+
+
+def get_all_private_vc_ids_sql() -> list[int]:
+    with closing(sqlite3.connect("/app/data/VC.db", timeout=10)) as conn:
+        cursor = conn.cursor()
+        cursor.execute("SELECT channel_id FROM private_vcs")
+        return [int(row[0]) for row in cursor.fetchall()]
+
+def insert_private_vc_sql(channel_id: int, owner_id: int, user_limit: int):
+    with closing(sqlite3.connect("/app/data/VC.db", timeout=10)) as conn:
+        with conn:
+            cursor = conn.cursor()
+            cursor.execute("""
+                INSERT OR REPLACE INTO private_vcs (channel_id, owner_id, user_limit)
+                VALUES (?, ?, ?)
+            """, (channel_id, owner_id, user_limit))
