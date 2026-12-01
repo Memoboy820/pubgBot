@@ -2,6 +2,7 @@ import discord
 from discord.ext import commands
 import dotenv
 import os
+from services.utils import on_tree_error
 
 dotenv.load_dotenv()
 
@@ -16,6 +17,7 @@ bot = commands.Bot(command_prefix="!",
                     case_insensitive=True,
                     allowed_mentions=discord.AllowedMentions(everyone=True),
                     )
+bot.tree.on_error = on_tree_error
 
 
 
