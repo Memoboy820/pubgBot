@@ -18,7 +18,7 @@ class ServerEvents(commands.Cog):
         if member.bot:
             return
 
-        vcgens_ids = await to_thread(get_all_generators_sql)
+        vcgens_ids = await to_thread(get_all_generators_sql, self)
         if after.channel is not None and before.channel != after.channel and after.channel_id in vcgens_ids:
             new_channel = await member.guild.create_voice_channel(name=f"Канал {member.name}", category=after.channel.category, user_limit=8)
 
