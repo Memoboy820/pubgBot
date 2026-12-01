@@ -10,16 +10,17 @@ from services.sql import delete_generator_sql, delete_vc_sql, init_vc_db, insert
 class ServerEvents(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
-        print("[EVENTS INIT] Успешно получены айди генераторов войсов")
+
 
     @commands.Cog.listener()
     async def on_voice_state_update(self, member: discord.Member, before: discord.VoiceState, after: discord.VoiceState):
 
         if member.bot:
             return
-
-        vcgens_ids = await to_thread(get_all_generators_sql, self)
-        if after.channel is not None and before.channel != after.channel and after.channel_id in vcgens_ids:
+        
+        ServCom = self.bot.get_cog("ServerCommands")
+        
+        if after.channel is not None and before.channel != after.channel and after.channel.id in ServCom.vc_gens_ids:
             new_channel = await member.guild.create_voice_channel(name=f"Канал {member.name}", category=after.channel.category, user_limit=8)
 
             await member.move_to(new_channel)

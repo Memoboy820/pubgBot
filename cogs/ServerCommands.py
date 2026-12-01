@@ -12,6 +12,7 @@ class ServerCommands(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
         init_vc_db(self)
+        self.vc_gens_ids = set(get_all_generators_sql(self))
 
     @commands.has_permissions(administrator=True)
     @app_commands.command(name="set_private_vc", description="Задать генератор приватного голосового канала")
