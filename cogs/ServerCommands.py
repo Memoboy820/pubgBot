@@ -44,7 +44,7 @@ class ServerCommands(commands.Cog):
     async def ids(self, interaction: discord.Interaction):
         await interaction.response.defer()
 
-        ids = to_thread(get_all_generators_sql)
+        ids = await to_thread(get_all_generators_sql)
 
         interaction.followup.send(ids)
 
