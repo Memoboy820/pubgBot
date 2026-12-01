@@ -27,6 +27,7 @@ class ServerEvents(commands.Cog):
 
         new_channel = await member.guild.create_voice_channel(name=f"Канал {member.name}", category=after.channel.category, user_limit=8)
         await to_thread(insert_private_vc_sql, channel_id=new_channel.id, owner_id=member.id, user_limit=8)
+        self.private_vc_ids.add(new_channel.id)
 
         try:
             await member.move_to(new_channel)
