@@ -65,7 +65,7 @@ class ServerCommands(commands.Cog):
             await interaction.followup.send("Не удалось удалить генераторы голосовых каналов, попробуйте позже", ephemeral=True)
             print(f"[RMV PVC] - {e}")
         except commands.MissingPermissions as e:
-            await interaction.followup.send("Нехватает прав", ephemeral=True)7
+            await interaction.followup.send("Нехватает прав", ephemeral=True)
 
 
 
