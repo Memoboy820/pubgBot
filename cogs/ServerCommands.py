@@ -25,6 +25,7 @@ class ServerCommands(commands.Cog):
 
             try:
                 await to_thread(insert_generator_sql, self, interaction.user.voice.channel.id)
+                self.vc_gens_ids.add(interaction.user.voice.channel.id)
 
             except Exception as e:
                 await interaction.followup.send("Не удалось задать канал, попробуйте еще раз")
