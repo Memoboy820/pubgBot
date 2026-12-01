@@ -4,7 +4,7 @@ from discord.ext import commands
 from services.pubgApi import get_ranked_stats, get_client, get_season_id, get_account_id, close_client
 from services.RankedParse import create_rankedStats_embeds
 from asyncio import to_thread, run as AsyncRun
-from services.sql import delete_generator_sql, delete_vc_sql, init_vc_db, insert_generator_sql, update_vc_owner_sql, get_all_generators_sql, get_all_private_vc_ids_sql, insert_private_vc_sql
+from services.sql import delete_vc_sql, init_vc_db, insert_generator_sql, update_vc_owner_sql, get_all_generators_sql, get_all_private_vc_ids_sql, insert_private_vc_sql
 from services.utils import get_vcgens_ids
 
 
@@ -42,19 +42,18 @@ class ServerEvents(commands.Cog):
 
         if member.bot or before.channel is None or before.channel == after.channel:
             return
-        print("проверка 1")
+
         
         channel = before.channel
         if channel.id not in self.private_vc_ids:
             return
 
-        print("проверка 2")
 
         if len(channel.members) == 0:
-            print("проверка 3")
+
             self.private_vc_ids.discard(channel.id)
             await to_thread(delete_vc_sql, channel.id)
-            print("Удаление")
+
             try:
                 await channel.delete()
             except discord.NotFound:
