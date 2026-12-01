@@ -4,7 +4,7 @@ from discord.ext import commands
 from services.pubgApi import get_ranked_stats, get_client, get_season_id, get_account_id, close_client
 from services.RankedParse import create_rankedStats_embeds
 from asyncio import to_thread, run as AsyncRun
-from services.sql import delete_generator_sql, delete_vc_sql, init_vc_db, insert_generator_sql, update_vc_owner_sql, get_all_generators_sql
+from services.sql import delete_all_generator_sql, delete_vc_sql, init_vc_db, insert_generator_sql, update_vc_owner_sql, get_all_generators_sql
 
 
 
@@ -17,24 +17,25 @@ class ServerCommands(commands.Cog):
     @commands.has_permissions(administrator=True)
     @app_commands.command(name="set_private_vc", description="Задать генератор приватного голосового канала")
     async def setprivatevc(self, interaction: discord.Interaction):
+        await interaction.response.defer()
         try:
             if interaction.user.voice is None:
-                await interaction.response.send_message("Зайдите в голосовой канал чтобы использовать комманду", ephemeral=True)
+                await interaction.followup.send("Зайдите в голосовой канал чтобы использовать комманду", ephemeral=True)
                 return
 
             try:
                 await to_thread(insert_generator_sql, self, interaction.user.voice.channel.id)
 
             except Exception as e:
-                await interaction.response.send_message("Не удалось задать канал, попробуйте еще раз")
+                await interaction.followup.send("Не удалось задать канал, попробуйте еще раз")
                 print("[VCGEN] - ", e)
                 return
             
-            await interaction.response.send_message("Генератор приватный голосовых каналов успешно задан!", ephemeral=True)
+            await interaction.followup.send("Генератор приватный голосовых каналов успешно задан!", ephemeral=True)
             
 
         except commands.MissingPermissions as e:
-            await interaction.response.send_message("Нехватает прав", ephemeral=True)
+            await interaction.followup.send("Нехватает прав", ephemeral=True)
 
 
 
@@ -50,6 +51,15 @@ class ServerCommands(commands.Cog):
         await interaction.followup.send(ids)
 
 
+    @app_commands.command(name="remove_all_private_vc_generators")
+    async def remove_pvc_gens(self, interaction: discord.Interaction):
+        await interaction.response.defer()
+        try:
+            await to_thread(delete_all_generator_sql)
+            await interaction.followup.send("Удалены все генераторы голосовых каналов")
+        except Exception as e:
+            await interaction.followup.send("Не удалось удалить генераторы голосовых каналов, попробуйте позже")
+            print(f"[RMV PVC] - {e}")
 
 
 

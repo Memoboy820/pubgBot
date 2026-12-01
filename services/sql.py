@@ -61,14 +61,13 @@ def delete_vc_sql(channel_id: int):
             """, (channel_id,))
 
 
-def delete_generator_sql(self, channel_id: int):
+def delete_all_generator_sql():
     with closing(sqlite3.connect("/app/data/VC.db", timeout=10)) as conn:
         with conn:
             cursor = conn.cursor()
             cursor.execute("""
                 DELETE FROM private_vcs_generators
-                WHERE channel_id = ?
-            """, (channel_id,))
+            """)
 
 
 def get_all_generators_sql(self) -> list[int]:
