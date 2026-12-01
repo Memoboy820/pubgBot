@@ -46,7 +46,7 @@ class ServerCommands(commands.Cog):
 
         ids = await to_thread(get_all_generators_sql, self)
 
-        interaction.followup.send(ids)
+        await interaction.followup.send(ids)
 
 
 
