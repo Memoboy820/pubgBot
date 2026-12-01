@@ -10,7 +10,6 @@ from services.sql import delete_generator_sql, delete_vc_sql, init_vc_db, insert
 class ServerEvents(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
-        self.vcgens_ids = get_all_generators_sql()
         print("[EVENTS INIT] Успешно получены айди генераторов войсов")
 
     @commands.Cog.listener()
@@ -19,7 +18,8 @@ class ServerEvents(commands.Cog):
         if member.bot:
             return
 
-        if after.channel is not None and before.channel != after.channel and after.channel_id in self.vcgens_ids:
+        vcgens_ids = await to_thread(get_all_generators_sql)
+        if after.channel is not None and before.channel != after.channel and after.channel_id in vcgens_ids:
             new_channel = await member.guild.create_voice_channel(name=f"Канал {member.name}", category=after.channel.category, user_limit=8)
 
             await member.move_to(new_channel)

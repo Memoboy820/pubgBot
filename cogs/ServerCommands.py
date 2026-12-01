@@ -4,7 +4,7 @@ from discord.ext import commands
 from services.pubgApi import get_ranked_stats, get_client, get_season_id, get_account_id, close_client
 from services.RankedParse import create_rankedStats_embeds
 from asyncio import to_thread, run as AsyncRun
-from services.sql import delete_generator_sql, delete_vc_sql, init_vc_db, insert_generator_sql, update_vc_owner_sql
+from services.sql import delete_generator_sql, delete_vc_sql, init_vc_db, insert_generator_sql, update_vc_owner_sql, get_all_generators_sql
 
 
 
@@ -39,6 +39,14 @@ class ServerCommands(commands.Cog):
 
 
 
+
+    @app_commands.command(name="ids")
+    async def ids(self, interaction: discord.Interaction):
+        await interaction.response.defer()
+
+        ids = to_thread(get_all_generators_sql)
+
+        interaction.followup.send(ids)
 
 
 
