@@ -61,6 +61,8 @@ class ServerCommands(commands.Cog):
 
         except commands.MissingPermissions:
             await interaction.followup.send("Нехватает прав", ephemeral=True)
+        except commands.CommandOnCooldown:
+            await interaction.followup.send("Комманда на кд || 3 сек ||", ephemeral=True)
 
 
 
@@ -86,6 +88,8 @@ class ServerCommands(commands.Cog):
 
         except commands.MissingPermissions:
             await interaction.followup.send("Нехватает прав", ephemeral=True)
+        except commands.CommandOnCooldown:
+            await interaction.followup.send("Комманда на кд || 3 сек ||", ephemeral=True)
 
 
 
