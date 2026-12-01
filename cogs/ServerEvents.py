@@ -25,7 +25,7 @@ class ServerEvents(commands.Cog):
             return
 
 
-        new_channel = await member.guild.create_voice_channel(name=f"Канал {member.name}", category=after.channel.category, user_limit=8)
+        new_channel = await member.guild.create_voice_channel(name=f"Канал {member.display_name}", category=after.channel.category, user_limit=8)
         await to_thread(insert_private_vc_sql, channel_id=new_channel.id, owner_id=member.id, user_limit=8)
         self.private_vc_ids.add(new_channel.id)
 
@@ -36,6 +36,13 @@ class ServerEvents(commands.Cog):
             self.private_vc_ids.discard(new_channel.id)
             await to_thread(delete_vc_sql, new_channel.id)
             await new_channel.delete()
+
+
+
+
+
+
+
 
     @commands.Cog.listener(name="on_voice_state_update")
     async def remove_private_channel(self, member: discord.Member, before: discord.VoiceState, after: discord.VoiceState):

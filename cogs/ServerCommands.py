@@ -55,13 +55,21 @@ class ServerCommands(commands.Cog):
             await interaction.followup.send("Нехватает прав", ephemeral=True)
 
 
+
+
+
+
+
+
     @commands.has_permissions(administrator=True)
     @app_commands.command(name="remove_all_private_vc_generators")
     async def remove_pvc_gens(self, interaction: discord.Interaction):
         await interaction.response.defer()
+
         try:
             await to_thread(delete_all_generator_sql)
             await interaction.followup.send("Удалены все генераторы голосовых каналов", ephemeral=True)
+            self.vc_gens_ids.clear()
         except Exception as e:
             await interaction.followup.send("Не удалось удалить генераторы голосовых каналов, попробуйте позже", ephemeral=True)
             print(f"[RMV PVC] - {e}")
