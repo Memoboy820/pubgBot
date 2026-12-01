@@ -16,8 +16,9 @@ class ServerCommands(commands.Cog):
 
     @commands.has_permissions(administrator=True)
     @app_commands.command(name="set_private_vc", description="Задать генератор приватного голосового канала")
+    @app_commands.checks.cooldown(1, 3, key=lambda i: i.user.id)
     async def setprivatevc(self, interaction: discord.Interaction):
-        await interaction.response.defer()
+        await interaction.response.defer(ephemeral=True)
         try:
             if interaction.user.voice is None:
                 await interaction.followup.send("Зайдите в голосовой канал чтобы использовать комманду", ephemeral=True)
@@ -34,11 +35,13 @@ class ServerCommands(commands.Cog):
                 print("[VCGEN] - ", e)
                 return
             
-            await interaction.followup.send(f"Успешно: {channel.name} теперь является генератором войсов", ephemeral=False)
+            await interaction.followup.send(f"Успешно: {channel.name} теперь является генератором войсов", ephemeral=True)
             
 
-        except commands.MissingPermissions as e:
+        except commands.MissingPermissions:
             await interaction.followup.send("Нехватает прав", ephemeral=True)
+        except commands.CommandOnCooldown:
+            await interaction.followup.send("Комманда на кд || 3 сек ||", ephemeral=True)
 
 
 
@@ -46,14 +49,17 @@ class ServerCommands(commands.Cog):
 
     @commands.has_permissions(administrator=True)
     @app_commands.command(name="ids")
+    @app_commands.checks.cooldown(1, 3, key=lambda i: i.user.id)
     async def ids(self, interaction: discord.Interaction):
         try:
-            await interaction.response.defer()
+            await interaction.response.defer(ephemeral=True)
 
             ids = await to_thread(get_all_generators_sql, self)
 
             await interaction.followup.send(ids)
-        except commands.MissingPermissions as e:
+
+
+        except commands.MissingPermissions:
             await interaction.followup.send("Нехватает прав", ephemeral=True)
 
 
@@ -65,8 +71,9 @@ class ServerCommands(commands.Cog):
 
     @commands.has_permissions(administrator=True)
     @app_commands.command(name="remove_all_private_vc_generators")
+    @app_commands.checks.cooldown(1, 3, key=lambda i: i.user.id)
     async def remove_pvc_gens(self, interaction: discord.Interaction):
-        await interaction.response.defer()
+        await interaction.response.defer(ephemeral=True)
 
         try:
             await to_thread(delete_all_generator_sql)
@@ -75,7 +82,9 @@ class ServerCommands(commands.Cog):
         except Exception as e:
             await interaction.followup.send("Не удалось удалить генераторы голосовых каналов, попробуйте позже", ephemeral=True)
             print(f"[RMV PVC] - {e}")
-        except commands.MissingPermissions as e:
+
+
+        except commands.MissingPermissions:
             await interaction.followup.send("Нехватает прав", ephemeral=True)
 
 
