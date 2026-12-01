@@ -20,9 +20,14 @@ class ServerEvents(commands.Cog):
             return
         
         ServCom = self.bot.get_cog("ServerCommands")
+        if ServCom:
+            ids = [int(x) for x in ServCom.vc_gens_ids if x]
+        else:
+            return
+
         print("получены данные с кога")
 
-        if after.channel is not None and before.channel != after.channel and after.channel.id in ServCom.vc_gens_ids:
+        if after.channel is not None and before.channel != after.channel and after.channel.id in ids:
             print("проверка пройдена")
             new_channel = await member.guild.create_voice_channel(name=f"Канал {member.name}", category=after.channel.category, user_limit=8)
 
